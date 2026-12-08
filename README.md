@@ -48,7 +48,7 @@ through a server-side proxy; the API owns all database access.
 - **Language:** Python 3.11+
 - **Backend:** FastAPI + Uvicorn (bearer-token protected API)
 - **Dashboard:** Streamlit (talks to the API over HTTP)
-- **Database:** SQLite via SQLAlchemy 2 (`DATABASE_URL` can point elsewhere)
+- **Database:** PostgreSQL via SQLAlchemy 2 and psycopg 3
 - **Validation/config:** Pydantic, pydantic-settings, `.env`
 - **HTTP client:** httpx
 - **Tests:** pytest (stub LLM and Gmail providers, nothing real is sent)
@@ -124,7 +124,7 @@ A failed check discards the output. Passing drafts are saved as `draft`, and you
 - Subscriber counts can be hidden, and search results may include brands or inactive channels.
 - `search.list` is quota-expensive (100 units per call against a default 10,000/day).
 - Validation reduces but does not eliminate weak or inaccurate drafts, so human review is required.
-- Single shared password, local SQLite, no background jobs. Not suitable for public or multi-user deployment as is.
+- Single shared password, no background jobs. Not suitable for public or multi-user deployment as is.
 - Gmail sending limits and spam filtering apply. Delivery is not guaranteed.
 - The documented real-API test covered YouTube discovery only. LLM and Gmail paths were tested with stubs.
 
@@ -138,6 +138,25 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
 ```
+
+Create a PostgreSQL database named `micro_influencer` and set `DATABASE_URL`
+in `.env` to its connection URL, for example:
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/micro_influencer
+```
+
+The API creates the application tables on startup. To copy existing records
+from the previous SQLite database, point `DATABASE_URL` at the new PostgreSQL
+database and run this once before starting the API:
+
+```bash
+python -m scripts.migrate_sqlite_to_postgres
+```
+
+The script defaults to `data/micro_influencer.db`, preserves record IDs and
+relationships, and only copies into an empty PostgreSQL database. To use a
+different SQLite file, pass `--source path/to/source.db`.
 
 Edit `.env`:
 
@@ -205,10 +224,9 @@ the FastAPI service must remain reachable at `API_BASE_URL`.
 
 Vercel hosts the frontend and proxy, not the Python API or its database. Host
 the API separately, configure its `DASHBOARD_API_TOKEN`, and use a persistent
-hosted database for deployment; the default SQLite file is not appropriate for
-ephemeral serverless storage. The existing shared-password login is intended
-for a small trusted team, not as a substitute for organization SSO or
-multi-user access control.
+hosted PostgreSQL database for deployment. The existing shared-password login
+is intended for a small trusted team, not as a substitute for organization SSO
+or multi-user access control.
 >>>>>>> f5022c1 (feat: initialize frontend with Vite, React, and basic API handling)
 
 Run tests with `python -m pytest -q`.

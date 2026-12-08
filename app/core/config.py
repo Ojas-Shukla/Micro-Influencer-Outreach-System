@@ -11,7 +11,9 @@ class Settings(BaseSettings):
     )
 
     app_env: str = "development"
-    database_url: str = "sqlite:///./data/micro_influencer.db"
+    database_url: str = (
+        "postgresql+psycopg://localhost:5432/micro_influencer"
+    )
     api_base_url: str = "http://127.0.0.1:8000"
     dashboard_api_token: str = ""
     dashboard_login_password: str = ""

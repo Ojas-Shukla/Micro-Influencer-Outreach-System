@@ -1,6 +1,7 @@
 import pytest
 
 from app.core.config import Settings
+from app.db.session import normalize_database_url
 
 
 def test_settings_load_environment_values(monkeypatch):
@@ -47,8 +48,29 @@ def test_settings_keep_safe_default_configuration():
 
     assert settings.email_mode == "dry_run"
     assert settings.allow_real_email_send is False
-    assert settings.database_url == "sqlite:///./data/micro_influencer.db"
+    assert (
+        settings.database_url
+        == "postgresql+psycopg://localhost:5432/micro_influencer"
+    )
     assert settings.llm_provider == "groq"
+
+
+@pytest.mark.parametrize(
+    ("database_url", "expected"),
+    [
+        (
+            "postgres://user:pass@db.example/app",
+            "postgresql+psycopg://user:pass@db.example/app",
+        ),
+        (
+            "postgresql://user:pass@db.example/app",
+            "postgresql+psycopg://user:pass@db.example/app",
+        ),
+        ("sqlite:///./app.db", "sqlite:///./app.db"),
+    ],
+)
+def test_normalize_database_url(database_url, expected):
+    assert normalize_database_url(database_url) == expected
 
 
 def test_dashboard_login_is_required_outside_development_and_for_live_email():
