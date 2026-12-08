@@ -1,6 +1,47 @@
 # Micro-Influencer Outreach System
 
+<<<<<<< HEAD
 A local tool that discovers micro-influencers on YouTube, filters them, drafts personalized outreach with an LLM, and sends approved emails through Gmail after human review.
+=======
+## Project structure
+
+The backend API, React client, and domain services are separated by feature:
+
+```text
+app/
+  api/
+    application.py       # FastAPI app factory and lifespan
+    router.py            # Registers feature routers
+    responses.py         # Shared HTTP response helpers
+    routes/              # Discovery, influencers, campaigns, messages, etc.
+    schemas/             # Pydantic request and response models
+  core/                  # Settings and authentication
+  db/                   # SQLAlchemy base, sessions, and ORM models
+  repositories/         # Persistence helpers
+  services/
+    discovery/           # CSV and YouTube adapters
+    filtering/           # Eligibility and niche pipeline
+    llm/                 # Prompting, providers, generation, and validation
+    outreach/            # Approval, delivery state, Gmail, and DM tracking
+
+dashboard/
+  data.py               # Python API-client compatibility tests
+
+frontend/
+  src/App.jsx           # React dashboard workflows
+  src/api.js            # Same-origin API client
+  vite.config.js        # Local server-side API proxy
+
+api/[...path].js        # Vercel serverless auth and API proxy
+
+scripts/                # Local command-line workflows
+tests/unit/             # Focused unit and API tests
+```
+
+A fitness-creator discovery, qualification, message-review, and outreach
+tracking app. The React frontend talks to the authenticated FastAPI backend
+through a server-side proxy; the API owns all database access.
+>>>>>>> f5022c1 (feat: initialize frontend with Vite, React, and basic API handling)
 
 ## Technology stack
 
@@ -109,9 +150,65 @@ Run in two terminals:
 
 ```bash
 uvicorn app.main:app --host 127.0.0.1 --port 8000
+<<<<<<< HEAD
 streamlit run dashboard/Home.py --server.address 127.0.0.1
 ```
 
 Workflow: **Discovery** → **Influencers** (review qualification) → **Messages & review** (create fitness campaign, generate, edit, approve) → **Outreach tracker** (dry run, send, export).
+=======
+```
+
+Start the React frontend in another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Before starting Vite, create `frontend/.env.local` with the following
+server-only settings (use the same API token configured in the backend):
+
+```dotenv
+API_BASE_URL=http://127.0.0.1:8000
+DASHBOARD_API_TOKEN=your-random-token-of-at-least-32-characters
+DASHBOARD_LOGIN_PASSWORD=your-private-password-of-at-least-16-characters
+DASHBOARD_SESSION_SECRET=another-random-secret-of-at-least-32-characters
+```
+
+The development server proxies `/api/*` through the same authenticated
+server-side handler used on Vercel. These values must not use a `VITE_` prefix:
+the API token, login password, and session secret must never be shipped to the
+browser. Open the Vite URL printed in the terminal and sign in with the
+dashboard password.
+
+## Deploy the frontend to Vercel
+
+The repository includes Vercel configuration for the React build and a
+serverless API proxy. Import the repository in Vercel with the repository root
+as the project root, then set these Vercel **server-side** environment
+variables for Production (and Preview if needed):
+
+- `API_BASE_URL`: the public HTTPS base URL of the separately hosted FastAPI
+  service, with no route suffix.
+- `DASHBOARD_API_TOKEN`: the same private random token used by FastAPI (at
+  least 32 characters).
+- `DASHBOARD_LOGIN_PASSWORD`: the shared dashboard sign-in password (at least
+  16 characters).
+- `DASHBOARD_SESSION_SECRET`: a separate random signing secret (at least 32
+  characters).
+
+Do not prefix these values with `VITE_`. The proxy keeps backend credentials
+server-side, checks a signed, HTTP-only session cookie, and only forwards the
+dashboard API routes. After deployment, the frontend is hosted on Vercel while
+the FastAPI service must remain reachable at `API_BASE_URL`.
+
+Vercel hosts the frontend and proxy, not the Python API or its database. Host
+the API separately, configure its `DASHBOARD_API_TOKEN`, and use a persistent
+hosted database for deployment; the default SQLite file is not appropriate for
+ephemeral serverless storage. The existing shared-password login is intended
+for a small trusted team, not as a substitute for organization SSO or
+multi-user access control.
+>>>>>>> f5022c1 (feat: initialize frontend with Vite, React, and basic API handling)
 
 Run tests with `python -m pytest -q`.

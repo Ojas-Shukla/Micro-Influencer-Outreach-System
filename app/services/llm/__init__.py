@@ -14,6 +14,10 @@ from app.services.llm.generation import (
     generate_messages_for_qualified_influencers,
 )
 from app.services.llm.providers import GeminiProvider, GroqProvider
+from app.services.llm.validation import (
+    validate_message_grounding,
+    word_count,
+)
 
 __all__ = [
     "GeneratedOutreach",
@@ -27,4 +31,6 @@ __all__ = [
     "approve_outreach_message",
     "generate_messages",
     "generate_messages_for_qualified_influencers",
+    "validate_message_grounding",
+    "word_count",
 ]

@@ -1,4 +1,4 @@
-"""Streamlit dashboard application and database-backed workflows."""
+"""Dashboard API compatibility helpers."""
 
 from dashboard import data
 
