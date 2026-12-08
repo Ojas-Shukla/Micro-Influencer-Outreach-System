@@ -1,17 +1,18 @@
 :root {
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  color: #242a25;
-  background: #f5f6f1;
+  color: #f1f1eb;
+  background: #111210;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ink: #242a25;
-  --muted: #788078;
-  --line: #e6e9e1;
-  --green: #466c4e;
-  --green-dark: #2f5037;
-  --green-pale: #edf3eb;
-  --paper: #fff;
+  color-scheme: dark;
+  --ink: #f1f1eb;
+  --muted: #a8aa9f;
+  --line: #34362f;
+  --green: #b1c79a;
+  --green-dark: #8fa675;
+  --green-pale: #242920;
+  --paper: #1a1b18;
   --serif: "Manrope", sans-serif;
 }
 
@@ -331,4 +332,375 @@ tbody tr:hover { background: #fcfdfb; }
   .outreach-buttons { align-items: start; flex-direction: column; }
   .topbar-right { font-size: 0; }
   .topbar-right .live-dot { font-size: 8px; }
+}
+
+/* Dark neutral theme */
+.app-shell,
+.main-area,
+.login-page,
+.boot-loading {
+  background: #111210;
+}
+
+.sidebar,
+.topbar,
+.panel,
+.aside-note,
+.message-card,
+.outreach-card,
+.campaign-option,
+.campaign-context,
+.outreach-control,
+.login-decoration {
+  background: #1a1b18;
+}
+
+.sidebar,
+.topbar,
+.panel,
+.aside-note,
+.message-card,
+.outreach-card,
+.campaign-option,
+.campaign-context,
+.outreach-control,
+.tab-switch,
+.filter-bar,
+.table-footnote,
+.profile-button,
+.page-footer,
+.campaign-list,
+.outreach-copy,
+.message-preview,
+.info-strip,
+.secure-card,
+.discovery-form input,
+.discovery-form select,
+.form-stack input,
+.form-stack textarea,
+.message-editor input,
+.message-editor textarea,
+.search-field,
+.select-field select,
+.file-drop {
+  border-color: #34362f;
+}
+
+.topbar {
+  background: rgba(26, 27, 24, .94);
+}
+
+.brand,
+.brand-name,
+.page-heading h1,
+.section-intro h2,
+.discovery-form h3,
+.panel-header h3,
+.breadcrumb strong,
+.creator-cell strong,
+.followers,
+.empty-state h3,
+.campaign-option strong,
+.message-subject,
+.outreach-copy > strong,
+.event-label {
+  color: #f1f1eb;
+}
+
+.brand-name span,
+.nav-item,
+.nav-text small,
+.workspace-label,
+.eyebrow,
+.section-eyebrow,
+.form-step,
+.breadcrumb,
+.topbar-right,
+.today-label,
+.section-intro p,
+.discovery-form > p,
+.discovery-form label,
+.form-stack label,
+.message-editor label,
+.file-drop small,
+.file-types,
+.form-footnote,
+.label-hint,
+.aside-note p,
+.directory-summary span,
+.table-footnote,
+.empty-state p,
+.small-copy,
+.campaign-option small,
+.message-preview p,
+.outreach-copy p,
+.message-approved,
+.loading,
+.event-details,
+.activity-empty,
+.login-copy p,
+.login-footnote,
+.secure-card small,
+.profile-info small,
+.qualification-cell small,
+.muted,
+.creator-cell small,
+.event-details {
+  color: #a8aa9f;
+}
+
+.nav-item:hover,
+.campaign-option:hover,
+.campaign-selected,
+.button-outline:hover:not(:disabled),
+.file-drop:hover,
+.tbody tr:hover,
+tbody tr:hover,
+.external-link:hover {
+  background: #242620;
+  color: #f1f1eb;
+}
+
+.nav-item-active,
+.tab-switch .tab-active,
+.directory-summary strong,
+.intro-stat strong,
+.message-stat strong,
+.aside-note strong,
+.campaign-context strong,
+.event-label,
+.login-copy h1,
+.brand-name,
+.result-card strong {
+  color: #c3d1b3;
+}
+
+.nav-item-active {
+  background: #242920;
+}
+
+.nav-icon,
+.nav-item-active .nav-icon,
+.brand-mark,
+.avatar,
+.secure-icon,
+.stat-spark,
+.upload-icon,
+.creator-avatar,
+.step-pill,
+.campaign-option-icon,
+.empty-icon,
+.inline-count,
+.platform-label,
+.channel-tag,
+.badge,
+.intro-stat,
+.message-stat,
+.info-strip,
+.secure-card,
+.file-drop,
+.search-field,
+.select-field select,
+.discovery-form input,
+.discovery-form select,
+.form-stack input,
+.form-stack textarea,
+.message-editor input,
+.message-editor textarea,
+.login-card .form-stack input {
+  background: #20211d;
+  color: #f1f1eb;
+}
+
+.nav-indicator,
+.live-dot,
+.button-primary,
+.button-dark,
+.result-check {
+  background: #9daf89;
+}
+
+.button-primary {
+  border-color: #b1c79a;
+  color: #111210;
+}
+
+.button-primary:hover:not(:disabled),
+.button-dark:hover:not(:disabled) {
+  background: #b9cba6;
+  color: #111210;
+}
+
+.button-dark {
+  background: #2b2d27;
+  border: 1px solid #4a4d43;
+  color: #f1f1eb;
+}
+
+.button-outline,
+.button-text,
+.profile-button,
+.tab-switch button,
+.nav-item {
+  color: #c9cbbf;
+}
+
+.button-outline {
+  background: #1a1b18;
+  border-color: #41443a;
+}
+
+.button-text:hover:not(:disabled),
+.tab-switch button:hover,
+.nav-item:hover {
+  background: #242620;
+}
+
+.tab-switch .tab-active {
+  border-bottom-color: #b1c79a;
+}
+
+.aside-art,
+.login-decoration,
+.orbit-dot {
+  background: #252920;
+}
+
+.art-word,
+.art-word em,
+.art-caption,
+.decoration-note,
+.art-sun {
+  color: #c3d1b3;
+}
+
+.art-line,
+.orbit {
+  border-color: rgba(193, 209, 179, .16);
+}
+
+.orbit-dot {
+  color: #111210;
+  box-shadow: 0 20px 65px rgba(0, 0, 0, .35);
+}
+
+.live-dot {
+  box-shadow: 0 0 0 3px #2b3125;
+}
+
+.discovery-form input:focus,
+.discovery-form select:focus,
+.form-stack input:focus,
+.form-stack textarea:focus,
+.message-editor input:focus,
+.message-editor textarea:focus,
+.search-field:focus-within {
+  border-color: #b1c79a;
+  box-shadow: 0 0 0 3px rgba(177, 199, 154, .12);
+}
+
+.discovery-form input:disabled,
+.form-stack input:disabled {
+  background: #171815;
+  color: #777a71;
+}
+
+.discovery-form code,
+.campaign-context,
+.message-preview,
+.outreach-copy,
+.outreach-control,
+.manual-control,
+.info-strip,
+.file-drop-dragging {
+  background: #20221d;
+}
+
+.file-drop-dragging,
+.file-drop:hover {
+  border-color: #a1b58c;
+}
+
+.thead,
+thead,
+.directory-summary,
+.table-scroll {
+  background: #1a1b18;
+}
+
+th {
+  color: #929789;
+  background: #20211d;
+}
+
+td {
+  color: #c7c9be;
+  border-top-color: #303229;
+}
+
+.badge-accepted,
+.badge-sent,
+.badge-approved,
+.badge-dry-run,
+.notice-success,
+.result-card,
+.manual-control {
+  color: #c3d1b3;
+  background: #252b20;
+  border-color: #3d4635;
+}
+
+.badge-rejected,
+.badge-failed,
+.notice-error {
+  color: #e1aaa2;
+  background: #33201d;
+  border-color: #59342f;
+}
+
+.badge-needs-review,
+.badge-send-unknown,
+.badge-sending,
+.safety-banner,
+.uncertain-box {
+  color: #d8c49a;
+  background: #30291d;
+  border-color: #55472f;
+}
+
+.badge-draft {
+  color: #c4c6bb;
+  background: #292a26;
+}
+
+.spinner {
+  border-color: #41433c;
+  border-top-color: #b1c79a;
+}
+
+.notice,
+.safety-banner,
+.result-card,
+.secure-card,
+.aside-note,
+.campaign-context,
+.outreach-control,
+.panel,
+.message-card,
+.outreach-card {
+  box-shadow: none;
+}
+
+.external-link {
+  color: #c3d1b3;
+  border-color: #41443a;
+}
+
+.safety-icon {
+  color: #d8c49a;
+  background: #423820;
+}
+
+.session-alert .notice {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
 }
