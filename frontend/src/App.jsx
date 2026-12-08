@@ -195,6 +195,7 @@ function DiscoveryPage() {
   const [dragging, setDragging] = useState(false);
   const [query, setQuery] = useState("fitness creators");
   const [pages, setPages] = useState(1);
+  const [instagramUsernames, setInstagramUsernames] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -240,9 +241,22 @@ function DiscoveryPage() {
     }
   }
 
+  async function discoverInstagram(event) {
+    event.preventDefault();
+    const usernames = instagramUsernames.split(/[\n,\s]+/).map((value) => value.trim()).filter(Boolean);
+    setBusy(true); setError(""); setResult(null);
+    try {
+      setResult(await requestJson("discovery/instagram/apify", { method: "POST", body: { usernames } }));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
-      <PageIntro eyebrow="GROW YOUR CREATOR LIST" title="Start with the right people." description="Bring in creators from a CSV or search publicly available YouTube channel data.">
+      <PageIntro eyebrow="GROW YOUR CREATOR LIST" title="Start with the right people." description="Import creators from CSV, search YouTube, or fetch Instagram profile details through Apify.">
         <div className="intro-stat"><span className="stat-spark">✳</span><span><strong>Find your next</strong><small>great partnership</small></span></div>
       </PageIntro>
       <div className="discovery-grid">
@@ -250,6 +264,7 @@ function DiscoveryPage() {
           <div className="tab-switch" role="tablist" aria-label="Discovery source">
             <button role="tab" aria-selected={tab === "csv"} className={tab === "csv" ? "tab-active" : ""} onClick={() => { setTab("csv"); setResult(null); setError(""); }}>Import CSV<span>01</span></button>
             <button role="tab" aria-selected={tab === "youtube"} className={tab === "youtube" ? "tab-active" : ""} onClick={() => { setTab("youtube"); setResult(null); setError(""); }}>YouTube search<span>02</span></button>
+            <button role="tab" aria-selected={tab === "instagram"} className={tab === "instagram" ? "tab-active" : ""} onClick={() => { setTab("instagram"); setResult(null); setError(""); }}>Instagram via Apify<span>03</span></button>
           </div>
           {tab === "csv" ? (
             <form onSubmit={importCsv} className="discovery-form">
@@ -270,7 +285,7 @@ function DiscoveryPage() {
               </label>
               <button className="button button-primary" type="submit" disabled={!file || busy}>{busy ? "Importing…" : "Import creators"}<span>→</span></button>
             </form>
-          ) : (
+          ) : tab === "youtube" ? (
             <form onSubmit={discover} className="discovery-form">
               <span className="form-step">02 / PUBLIC CHANNEL SEARCH</span>
               <h3>Find your niche on YouTube.</h3>
@@ -282,6 +297,16 @@ function DiscoveryPage() {
               <button className="button button-primary" type="submit" disabled={busy || !query.trim()}>{busy ? "Searching…" : "Search YouTube"}<span>→</span></button>
               <small className="form-footnote">Uses your YouTube API quota. Search only for public channel data.</small>
             </form>
+          ) : (
+            <form onSubmit={discoverInstagram} className="discovery-form">
+              <span className="form-step">03 / PUBLIC INSTAGRAM PROFILES</span>
+              <h3>Import profiles through Apify.</h3>
+              <p>Enter Instagram usernames or profile URLs, one per line or separated by commas. Apify fetches public profile details and this app stores them in your creator list.</p>
+              <label htmlFor="instagram-usernames">Usernames or profile URLs <span className="label-hint">Up to 100 per run</span></label>
+              <textarea id="instagram-usernames" rows="6" value={instagramUsernames} onChange={(event) => setInstagramUsernames(event.target.value)} placeholder={'creatorname\nhttps://www.instagram.com/anothercreator/'} />
+              <button className="button button-primary" type="submit" disabled={busy || !instagramUsernames.trim()}>{busy ? "Fetching profiles…" : "Fetch Instagram profiles"}<span>→</span></button>
+              <small className="form-footnote">Requires APIFY_API_TOKEN in the backend environment. Apify usage may incur charges.</small>
+            </form>
           )}
         </section>
         <aside className="discovery-aside">
@@ -290,8 +315,8 @@ function DiscoveryPage() {
         </aside>
       </div>
       <ErrorNotice>{error}</ErrorNotice>
-      {result && <div className="result-card"><span className="result-check">✓</span><div><strong>{tab === "csv" ? "Import complete" : "Search complete"}</strong><p>{tab === "csv" ? `Imported ${result.imported} of ${result.total_rows} rows · ${result.duplicates} duplicates · ${result.invalid} invalid.` : `Found ${result.channel_ids} channels · ${result.imported} new profiles · ${result.duplicates} duplicates.`}</p>{result.errors?.length > 0 && <ul className="import-errors">{result.errors.map((item, index) => <li key={`${item.row}-${index}`}>Row {item.row}: {item.error}</li>)}</ul>}</div></div>}
-      <div className="info-strip"><span className="info-icon">i</span><span><strong>Creator data stays grounded.</strong> The app never discovers Instagram accounts, infers engagement, or finds email addresses. Confirm creator details independently before outreach.</span></div>
+      {result && <div className="result-card"><span className="result-check">✓</span><div><strong>{tab === "csv" ? "Import complete" : tab === "instagram" ? "Apify profile lookup complete" : "Search complete"}</strong><p>{tab === "csv" ? `Imported ${result.imported} of ${result.total_rows} rows · ${result.duplicates} duplicates · ${result.invalid} invalid.` : tab === "instagram" ? `Received ${result.profiles_received} profiles · ${result.imported} new profiles · ${result.duplicates} duplicates.` : `Found ${result.channel_ids} channels · ${result.imported} new profiles · ${result.duplicates} duplicates.`}</p>{result.errors?.length > 0 && <ul className="import-errors">{result.errors.map((item, index) => <li key={`${item.row}-${index}`}>Row {item.row}: {item.error}</li>)}</ul>}</div></div>}
+      <div className="info-strip"><span className="info-icon">i</span><span><strong>Creator data stays grounded.</strong> Instagram imports require supplied profile URLs or usernames. Missing emails and engagement metrics remain unavailable instead of being guessed. Confirm creator details independently before outreach.</span></div>
     </>
   );
 }
@@ -303,6 +328,8 @@ function InfluencersPage() {
   const [creators, setCreators] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
 
   const load = useCallback(async (event) => {
     event?.preventDefault();
@@ -323,10 +350,29 @@ function InfluencersPage() {
   useEffect(() => { load(); }, [load]);
   const accepted = useMemo(() => creators.filter((c) => c.qualification.overall_status === "accepted").length, [creators]);
 
+  async function findEmails() {
+    setEmailBusy(true); setError(""); setEmailNotice("");
+    try {
+      const result = await requestJson("discovery/emails/instagram", {
+        method: "POST",
+        body: { limit: 100 },
+      });
+      setEmailNotice(`Instagram lookup checked ${result.processed} profiles: ${result.emails_found} public emails found, ${result.not_found_or_unavailable} not found or unavailable.`);
+      await load();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setEmailBusy(false);
+    }
+  }
+
   return (
     <>
       <PageIntro eyebrow="YOUR CREATOR DIRECTORY" title="People, not just profiles." description="Search your creator list and see exactly why each profile is or isn't a fit.">
-        <button className="button button-outline" onClick={() => downloadCsv("exports/influencers", "influencers.csv").catch((e) => setError(e.message))}>↓ <span>Export CSV</span></button>
+        <div className="directory-actions">
+          <button className="button button-outline" disabled={emailBusy} onClick={() => findEmails()}>{emailBusy ? "Looking up…" : "Find Instagram emails"}</button>
+          <button className="button button-outline" onClick={() => downloadCsv("exports/influencers", "influencers.csv").catch((e) => setError(e.message))}>↓ <span>Export CSV</span></button>
+        </div>
       </PageIntro>
       <section className="panel directory-panel">
         <form className="filter-bar" onSubmit={load}>
@@ -335,6 +381,8 @@ function InfluencersPage() {
           <label className="select-field"><span>Qualification</span><select value={qualification} onChange={(event) => setQualification(event.target.value)}><option>All</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="needs_review">Needs review</option></select></label>
           <button className="button button-dark filter-submit" type="submit">Apply filters</button>
         </form>
+        {emailNotice && <SuccessNotice>{emailNotice}</SuccessNotice>}
+        <p className="form-footnote">Email lookups use Apify and may consume paid Actor usage. Only emails explicitly returned by the Actor are saved.</p>
         <div className="directory-summary"><div><strong>{creators.length}</strong><span>profiles</span></div><i /><div><strong>{accepted}</strong><span>qualified</span></div><span className="directory-hint">Most recently discovered first</span></div>
         <ErrorNotice>{error}</ErrorNotice>
         {loading ? <Loading label="Loading creator profiles…" /> : creators.length ? (
@@ -344,7 +392,7 @@ function InfluencersPage() {
               <td><span className="platform-label">{creator.platform}</span></td>
               <td className="followers">{creator.followers_count == null ? "—" : creator.followers_count.toLocaleString()}</td>
               <td>{creator.niche || <span className="muted">—</span>}</td>
-              <td>{creator.email || <span className="muted">Not listed</span>}</td>
+              <td>{creator.email || <span className="muted">Not Found</span>}</td>
               <td><div className="qualification-cell"><StatusBadge status={creator.qualification.overall_status} /><small>{creator.qualification.filter_reasons?.join("; ") || creator.qualification.niche_reason}</small></div></td>
               <td>{creator.profile_url ? <a className="external-link" href={creator.profile_url} target="_blank" rel="noreferrer" aria-label={`Open ${creator.username}'s profile`}>↗</a> : <span className="muted">—</span>}</td>
             </tr>)}

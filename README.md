@@ -45,6 +45,28 @@ Set `DASHBOARD_API_TOKEN` to a random value of at least 32 characters. Add
 `YOUTUBE_API_KEY` and an LLM provider key when using discovery or message
 generation. Gmail setup is optional; email sending is disabled by default.
 
+### Instagram profile import with Apify
+
+Add an Apify API token to the backend `.env` as `APIFY_API_TOKEN`. By default,
+Instagram profiles and public business contacts use
+`instagram-data-api~instagram-profile-scraper`. Override it with
+`APIFY_INSTAGRAM_ACTOR_ID` if you use a compatible actor.
+
+The Discovery page's **Instagram via Apify** tab accepts up to 100 public
+Instagram usernames or profile URLs per run. On the Influencers page, **Find
+Instagram emails** enriches up to 100 Instagram records without an email per
+click. Results save only the public email explicitly returned by Apify; missing
+results remain empty and display as **Not Found**. The system
+does not guess emails or infer engagement rates. Check each actor's current
+pricing and usage requirements before running; Apify usage may be billed.
+
+The Instagram actor enriches profiles already in the database; it does not
+discover usernames from a niche or hashtag. Provide profile URLs/usernames
+collected from a permitted source, then run email enrichment from the
+Influencers page. It reads public business contact fields. See the
+[Instagram actor](https://apify.com/instagram-data-api/instagram-profile-scraper)
+for current inputs, outputs, availability, and pricing.
+
 Start the backend:
 
 ```bash

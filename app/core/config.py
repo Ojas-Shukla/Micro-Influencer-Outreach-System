@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     dashboard_api_token: str = ""
     dashboard_login_password: str = ""
     youtube_api_key: str = ""
+    apify_api_token: str = ""
+    apify_instagram_actor_id: str = "instagram-data-api~instagram-profile-scraper"
 
     llm_provider: str = "groq"
     groq_api_key: str = ""

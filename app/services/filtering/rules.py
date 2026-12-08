@@ -6,6 +6,7 @@ _settings = get_settings()
 MIN_FOLLOWERS = _settings.min_followers
 MAX_FOLLOWERS = _settings.max_followers
 TARGET_PLATFORM = "youtube"
+SUPPORTED_PLATFORMS = {"youtube", "instagram"}
 TARGET_NICHE = _settings.target_niche.strip().lower()
 
 FITNESS_KEYWORDS = [

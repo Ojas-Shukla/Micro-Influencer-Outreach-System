@@ -1,7 +1,7 @@
 from app.services.filtering.rules import (
     MIN_FOLLOWERS,
     MAX_FOLLOWERS,
-    TARGET_PLATFORM,
+    SUPPORTED_PLATFORMS,
     TARGET_NICHE
 )
 
@@ -25,7 +25,7 @@ def filter_influencer(influencer):
     # 1. Platform validation
     platform = get_value(influencer, "platform")
 
-    if platform != TARGET_PLATFORM:
+    if (platform or "").strip().lower() not in SUPPORTED_PLATFORMS:
         rejection_reasons.append("Platform does not match")
 
     # 2. Subscriber count validation
