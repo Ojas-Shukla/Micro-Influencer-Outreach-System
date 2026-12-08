@@ -114,7 +114,10 @@ async function handler(req, res) {
   }
 
   const requestUrl = new URL(req.url, "http://localhost");
-  const route = requestUrl.pathname.replace(/^\/(?:api\/)?/, "");
+  const proxyPath = requestUrl.searchParams.get("__proxy_path");
+  const route = (
+    proxyPath ?? requestUrl.pathname.replace(/^\/(?:api\/)?/, "")
+  ).replace(/^\/+|\/+$/g, "");
 
   if (route === "auth/login") {
     if (req.method !== "POST") {
@@ -174,7 +177,9 @@ async function handler(req, res) {
   if (!isAllowed) return sendJson(res, 404, { detail: "Not found." });
 
   const target = new URL(`${settings.API_BASE_URL}/${apiPath}`);
-  target.search = requestUrl.search;
+  const forwardedQuery = new URLSearchParams(requestUrl.searchParams);
+  forwardedQuery.delete("__proxy_path");
+  target.search = forwardedQuery.toString();
   let body;
   try {
     if (req.method !== "GET" && req.method !== "HEAD") {

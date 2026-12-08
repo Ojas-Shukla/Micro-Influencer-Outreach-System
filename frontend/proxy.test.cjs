@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { Readable } = require("node:stream");
 const test = require("node:test");
-const proxy = require("../api/[...path].js");
+const proxy = require("../api/proxy.js");
 
 const originalEnv = { ...process.env };
 
@@ -83,6 +83,55 @@ test("forwards authenticated requests with the server-side API token", async () 
   assert.equal(observed.options.headers.Authorization, `Bearer ${process.env.DASHBOARD_API_TOKEN}`);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.toString(), '[{"id":1}]');
+});
+
+test("forwards paths routed through the Vercel proxy rewrite", async () => {
+  configureEnvironment();
+  const session = proxy.signSession(
+    process.env.DASHBOARD_SESSION_SECRET,
+    Date.now() + 60_000,
+  );
+  const req = Readable.from([]);
+  req.url = "/api/proxy?__proxy_path=campaigns&limit=5";
+  req.method = "GET";
+  req.headers = { cookie: `dashboard_session=${session}` };
+  const res = responseStub();
+  const originalFetch = global.fetch;
+  let observedUrl;
+  global.fetch = async (url) => {
+    observedUrl = String(url);
+    return new Response("[]", {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  try {
+    await proxy(req, res);
+  } finally {
+    global.fetch = originalFetch;
+  }
+
+  assert.equal(observedUrl, "https://api.example.test/campaigns?limit=5");
+});
+
+test("reports HTML responses as an API routing error", async () => {
+  const { requestJson } = await import("./src/api.js");
+  const originalFetch = global.fetch;
+  global.fetch = async () =>
+    new Response("<!doctype html>", {
+      status: 200,
+      headers: { "content-type": "text/html" },
+    });
+
+  try {
+    await assert.rejects(
+      requestJson("auth/session"),
+      /Expected JSON from \/api\/auth\/session, received text\/html/,
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
 });
 
 test("rejects expired and modified session signatures", () => {

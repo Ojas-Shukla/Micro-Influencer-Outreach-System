@@ -36,6 +36,15 @@ export async function requestJson(path, options = {}) {
         ? JSON.stringify(options.body)
         : options.body,
   });
+  const contentType = response.headers.get("content-type") || "";
+  if (
+    !contentType.includes("application/json") &&
+    !contentType.includes("+json")
+  ) {
+    throw new Error(
+      `Expected JSON from /api/${path}, received ${contentType || "no content type"} (HTTP ${response.status}). Check Vercel API routing and API_BASE_URL.`,
+    );
+  }
   return response.json();
 }
 
