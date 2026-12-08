@@ -1,12 +1,8 @@
 # Micro-Influencer Outreach System
 
-<<<<<<< HEAD
-### **A local tool that discovers micro-influencers on YouTube, filters them, drafts personalized outreach with an LLM, and sends approved emails through Gmail after human review.**
-=======
 ## Project structure
 =======
 A web app for discovering and qualifying YouTube creators, preparing personalized outreach drafts, and tracking human-reviewed outreach.
->>>>>>> 6be484a (Updated README.md)
 
 ## Features
 
